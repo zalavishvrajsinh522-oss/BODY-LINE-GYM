@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Gym Manager</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#12201C"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gym Manager">
+<style>
+:root{--bg:#EEF1EE;--card:#fff;--ink:#12201C;--mut:#5B6B65;--line:#D5DBD6;--acc:#0B6E4F;--on:#fff;--acc2:#E4F2EC;--warn:#B4400E;--warn2:#FBE9DF}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1714;--card:#16231F;--ink:#E8EEEA;--mut:#98A8A1;--line:#26362F;--acc:#3DB98A;--on:#08130F;--acc2:#143026;--warn:#F08A5D;--warn2:#3A2217}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top)}
+header{position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:8px;z-index:5}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}h2{font-size:19px;margin:0 0 10px}
+#bk{border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;padding:4px 0;display:none}
+main{padding:4px 16px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:14px 0 12px;font-size:13px;font-weight:600;border-top:3px solid transparent}
+nav button.on{color:var(--acc);border-top-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.card>div{flex:1;min-width:0}.tap{cursor:pointer}small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.pill.a{background:var(--acc2);color:var(--acc)}.pill.e{background:var(--warn2);color:var(--warn)}.pill.n{background:var(--line);color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile b{font-size:26px;font-variant-numeric:tabular-nums;display:block}.tile.w b{color:var(--warn)}.warn{color:var(--warn)}
+.sec{font-weight:700;margin:16px 0 8px;color:var(--mut);font-size:14px}.mut{color:var(--mut)}
+.b{display:inline-block;text-align:center;text-decoration:none;border:0;background:var(--acc);color:var(--on);font:600 16px system-ui;padding:12px 14px;border-radius:10px}
+.b.g{background:var(--acc2);color:var(--acc)}.b.d{background:var(--warn2);color:var(--warn)}.b.sm{padding:8px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.row{display:flex;gap:8px;margin-top:12px}.row .b{flex:1}
+.srch,input,select,textarea{width:100%;font:16px system-ui;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 10px}
+label{font-size:14px;font-weight:600;display:block}.srch{margin:0 0 10px}
+.chips{display:flex;gap:6px;margin-bottom:10px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:99px;font-size:14px}.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:28px;border:0;background:var(--acc);color:var(--on);font-size:30px;box-shadow:0 4px 14px #0004;z-index:4}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}.empty b{color:var(--ink)}
+#sh{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end}#sh[hidden],#lk[hidden]{display:none}
+.bk{position:absolute;inset:0;background:#0007}.sc{position:relative;background:var(--bg);width:100%;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#lk{position:fixed;inset:0;background:var(--ink);color:var(--bg);z-index:50;display:flex;flex-direction:column;justify-content:center;padding:30px}
+#lk input{text-align:center;font-size:28px;letter-spacing:.4em;max-width:260px;margin:16px auto 8px;display:block}
+#lk h1{text-align:center}#lkm{text-align:center;min-height:22px;color:#F6B08C}
+#lk .b{display:block;margin:12px auto;width:260px;background:var(--bg);color:var(--ink)}
+#tt{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40}
+</style></head><body>
+<header><button id="bk" data-act="tab" data-id="more">‹ Back</button><h1 id="ttl"></h1></header>
+<main id="main"></main><nav id="nav"></nav><div id="sh" hidden></div><div id="tt" hidden></div>
+<div id="lk"><h1 id="lkt">Gym Manager</h1><form id="lkf"><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"><div id="lkm"></div><button class="b">Continue</button></form></div>
+<input type="file" id="fi" accept=".json,application/json" hidden>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+(+n||0).toLocaleString('en-IN'),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)};
+const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'-';
+const wa=p=>{p=String(p).replace(/\D/g,'');return p.length==10?'91'+p:p};
+const st=m=>!m.expiry?['New','n']:m.expiry>=today()?['Active','a']:['Expired','e'];
+const empty=(t,s)=>`<div class="empty"><b>${t}</b><p>${s}</p></div>`,fab=a=>`<button class="fab" data-act="${a}" aria-label="Add">+</button>`;
+/* storage: IndexedDB on this phone */
+let db;const S=['members','plans','att','pay','enq'];
+const rq=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const tx=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const all=s=>rq(tx(s).getAll()),put=(s,o)=>rq(tx(s,'readwrite').put(o)),del=(s,id)=>rq(tx(s,'readwrite').delete(+id)),get=(s,id)=>rq(tx(s).get(+id));
+const getm=k=>rq(tx('meta').get(k)),setm=(k,v)=>rq(tx('meta','readwrite').put(v,k));
+const openDB=()=>new Promise((y,n)=>{const r=indexedDB.open('gymdb',1);r.onupgradeneeded=()=>{S.forEach(s=>r.result.createObjectStore(s,{keyPath:'id',autoIncrement:true}));r.result.createObjectStore('meta')};r.onsuccess=()=>{db=r.result;y()};r.onerror=()=>n(r.error)});
+/* ui helpers */
+let tab='home',q='',ad=today(),flt='all',gym='My Gym';
+const toast=t=>{const e=$('#tt');e.textContent=t;e.hidden=false;clearTimeout(toast.i);toast.i=setTimeout(()=>e.hidden=true,2200)};
+const sheet=h=>{$('#sh').innerHTML=`<div class="bk" data-act="close"></div><div class="sc">${h}</div>`;$('#sh').hidden=false};
+const closeSheet=()=>{$('#sh').hidden=true;$('#sh').innerHTML=''};
+function form(title,fs,save){sheet(`<h2>${esc(title)}</h2><form id="f">${fs.map(f=>`<label>${esc(f.l)}${f.t=='select'?`<select name="${f.k}">${f.o.map(o=>`<option value="${esc(o[0])}"${o[0]==f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t=='textarea'?`<textarea name="${f.k}" rows="3">${esc(f.v)}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(f.v)}"${f.r?' required':''}${f.t=='tel'?' inputmode="tel"':''}${f.t=='number'?' inputmode="decimal" min="0" step="any"':''}>`}</label>`).join('')}<div class="row"><button type="button" class="b g" data-act="close">Cancel</button><button class="b">Save</button></div></form>`);
+$('#f').onsubmit=async e=>{e.preventDefault();await save(Object.fromEntries(new FormData(e.target)));closeSheet();render()}}
+const MODE=[['Cash','Cash'],['Online','Online (UPI/card)']];
+/* members */
+async function assign(m,planId,paid,mode){if(planId){const p=await get('plans',planId),on=m.expiry&&m.expiry>=today();if(!on)m.start=today();m.expiry=addDays(on?m.expiry:today(),+p.days);m.due=(m.due||0)+(+p.price);m.planId=p.id}
+if(paid>0){await put('pay',{mid:m.id,name:m.name,amount:paid,mode,date:today(),note:planId?'Plan fee':''});m.due=Math.max(0,(m.due||0)-paid)}await put('members',m)}
+const planOpts=async(v)=>[['','No plan'],...(await all('plans')).map(p=>[p.id,`${p.name} (${inr(p.price)})`])];
+async function addm(){form('New member',[{k:'name',l:'Name',r:1},{k:'phone',l:'Mobile number',t:'tel',r:1},{k:'planId',l:'Plan',t:'select',o:await planOpts()},{k:'paid',l:'Paid now (₹)',t:'number'},{k:'mode',l:'Payment mode',t:'select',o:MODE},{k:'note',l:'Note',t:'textarea'}],async d=>{const m={name:d.name.trim(),phone:d.phone.trim(),note:d.note,expiry:'',start:'',due:0,planId:'',joined:today()};m.id=await put('members',m);await assign(m,d.planId,+d.paid||0,d.mode)})}
+async function renew(id){const m=await get('members',id);form('Renew plan: '+m.name,[{k:'planId',l:'Plan',t:'select',v:m.planId,o:(await planOpts()).slice(1)},{k:'paid',l:'Paid now (₹)',t:'number'},{k:'mode',l:'Payment mode',t:'select',o:MODE}],d=>assign(m,d.planId,+d.paid||0,d.mode))}
+async function edit(id){const m=await get('members',id);form('Edit member',[{k:'name',l:'Name',v:m.name,r:1},{k:'phone',l:'Mobile number',t:'tel',v:m.phone,r:1},{k:'expiry',l:'Plan end date',t:'date',v:m.expiry},{k:'note',l:'Note',t:'textarea',v:m.note}],d=>put('members',{...m,name:d.name.trim(),phone:d.phone.trim(),expiry:d.expiry,note:d.note}))}
+async function prof(id){const m=await get('members',id),n=(await all('att')).filter(r=>r.mid==id).length,s=st(m);
+sheet(`<h2>${esc(m.name)} <span class="pill ${s[1]}">${s[0]}</span></h2><p class="mut">${esc(m.phone)}<br>Plan ends: ${fmt(m.expiry)}<br>Pending: ${inr(m.due)}<br>Total visits: ${n}${m.note?'<br>'+esc(m.note):''}</p><div class="grid"><button class="b" data-act="chk" data-id="${id}">Check in</button><button class="b" data-act="renew" data-id="${id}">Renew plan</button><button class="b" data-act="payf" data-id="${id}">Record payment</button><a class="b g" href="tel:${esc(m.phone)}">Call</a><a class="b g" href="https://wa.me/${wa(m.phone)}" target="_blank" rel="noopener">WhatsApp</a><button class="b g" data-act="edit" data-id="${id}">Edit</button></div><button class="b d" data-act="delm" data-id="${id}">Delete member</button> <button class="b g" data-act="close">Close</button>`)}
+async function chk(id){const t=today(),m=await get('members',id);if((await all('att')).some(r=>r.mid==id&&r.date==t)){toast('Already checked in today');return}
+await put('att',{mid:+id,name:m.name,date:t,time:new Date().toTimeString().slice(0,5)});toast(m.name+(st(m)[0]=='Expired'?' checked in (plan expired)':' checked in'));q='';closeSheet();render()}
+/* payments */
+async function payf(id){const ms=(await all('members')).sort((a,b)=>a.name.localeCompare(b.name));if(!ms.length){toast('Add a member first');return}
+form('Record payment',[{k:'mid',l:'Member',t:'select',v:id,o:ms.map(m=>[m.id,`${m.name} (due ${inr(m.due)})`])},{k:'amount',l:'Amount (₹)',t:'number',r:1},{k:'mode',l:'Payment mode',t:'select',o:MODE},{k:'date',l:'Date',t:'date',v:today()},{k:'note',l:'Note',t:'text'}],async d=>{const m=await get('members',d.mid),a=+d.amount;await put('pay',{mid:m.id,name:m.name,amount:a,mode:d.mode,date:d.date,note:d.note});m.due=Math.max(0,(m.due||0)-a);await put('members',m)})}
+async function rcpt(id){const p=await get('pay',id),m=await get('members',p.mid).catch(()=>null);
+const t=`${gym}\nReceipt #${p.id}\nName: ${p.name}\nAmount: ${inr(p.amount)} (${p.mode})\nDate: ${fmt(p.date)}${m?`\nPending balance: ${inr(m.due)}\nPlan ends: ${fmt(m.expiry)}`:''}\nThank you!`;
+if(m)window.open(`https://wa.me/${wa(m.phone)}?text=${encodeURIComponent(t)}`,'_blank');else navigator.share?.({text:t})}
+/* customer service */
+const EN=['Open','Follow-up','Done'];
+const enqa=()=>form('New entry',[{k:'type',l:'Type',t:'select',o:['Enquiry','Complaint','Feedback'].map(x=>[x,x])},{k:'name',l:'Name',r:1},{k:'phone',l:'Mobile number',t:'tel'},{k:'text',l:'Details',t:'textarea'}],d=>put('enq',{...d,status:'Open',date:today()}));
+async function enqo(id){const x=await get('enq',id);sheet(`<h2>${esc(x.name)}</h2><p class="mut">${esc(x.type)} on ${fmt(x.date)}<br>${esc(x.phone)}<br>${esc(x.text)}</p><p class="sec">Status: ${x.status}</p><div class="grid">${EN.map(s=>`<button class="b${s==x.status?'':' g'}" data-act="enqs" data-id="${id}" data-s="${s}">${s}</button>`).join('')}${x.phone?`<a class="b g" href="tel:${esc(x.phone)}">Call</a>`:''}</div><button class="b d" data-act="enqd" data-id="${id}">Delete</button> <button class="b g" data-act="close">Close</button>`)}
+/* plans */
+async function planf(id){const p=id?await get('plans',id):{name:'',days:30,price:0};form(id?'Edit plan':'New plan',[{k:'name',l:'Plan name',v:p.name,r:1},{k:'days',l:'Duration (days)',t:'number',v:p.days,r:1},{k:'price',l:'Price (₹)',t:'number',v:p.price,r:1}],d=>put('plans',{...p,name:d.name.trim(),days:+d.days,price:+d.price}))}
+/* views */
+async function vHome(){const [m,a,p]=await Promise.all([all('members'),all('att'),all('pay')]),t=today(),mo=t.slice(0,7),lb=await getm('lastbk');
+const rev=p.filter(x=>x.date.startsWith(mo)).reduce((s,x)=>s+x.amount,0),due=m.reduce((s,x)=>s+(x.due||0),0),soon=m.filter(x=>x.expiry>=t&&x.expiry<=addDays(t,7)).sort((x,y)=>x.expiry.localeCompare(y.expiry));
+const days=lb?Math.floor((Date.now()-lb)/864e5):null,T=(n,l,c='')=>`<div class="tile ${c}"><b>${n}</b><small>${l}</small></div>`;
+return (days===null||days>=7?`<div class="card tap" data-act="exp" style="background:var(--warn2);border-color:var(--warn)"><div><b class="warn">Back up your data</b><small>${days===null?'No backup yet.':'Last backup '+days+' days ago.'} Your data lives only on this phone. Tap to save a backup file.</small></div></div>`:'')+
+`<div class="tiles">${T(m.length,'Total members')}${T(m.filter(x=>st(x)[0]=='Active').length,'Active')}${T(m.filter(x=>st(x)[0]=='Expired').length,'Expired','w')}${T(a.filter(x=>x.date==t).length,"Today's check-ins")}${T(inr(rev),'Revenue this month')}${T(inr(due),'Pending payments','w')}</div>
+<div class="grid"><button class="b" data-act="tab" data-id="att">Mark attendance</button><button class="b" data-act="payf">Record payment</button><button class="b g" data-act="enqa">New enquiry</button><button class="b g" data-act="addm">Add member</button></div>
+<p class="sec">Expiring in 7 days</p>`+(soon.length?soon.map(x=>`<div class="card tap" data-act="prof" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>Ends ${fmt(x.expiry)}</small></div><span class="pill e">Renew</span></div>`).join(''):'<p class="mut">No plans ending this week.</p>')}
+async function vMembers(){const m=(await all('members')).filter(x=>(!q||(x.name+x.phone).toLowerCase().includes(q))&&(flt=='all'||st(x)[0].toLowerCase()==flt)).sort((a,b)=>a.name.localeCompare(b.name));
+return `<input id="q" class="srch" placeholder="Search name or number" value="${esc(q)}"><div class="chips">${['all','active','expired'].map(c=>`<button class="chip${flt==c?' on':''}" data-act="flt" data-id="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`).join('')}</div>`+(m.length?m.map(x=>{const s=st(x);return `<div class="card tap" data-act="prof" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>${esc(x.phone)}</small><small>${x.expiry?'Ends '+fmt(x.expiry):'No plan'}</small></div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join(''):empty('No members found','Tap + to add a member.'))+fab('addm')}
+async function vAtt(){const a=(await all('att')).filter(r=>r.date==ad).sort((x,y)=>y.time.localeCompare(x.time));let h='';
+if(ad==today()){const m=q?(await all('members')).filter(x=>(x.name+x.phone).toLowerCase().includes(q)).slice(0,6):[];h+=`<input id="q" class="srch" placeholder="Search member to check in" value="${esc(q)}">`+m.map(x=>{const s=st(x);return `<div class="card"><div><b>${esc(x.name)}</b><small>${esc(x.phone)}</small></div><span class="pill ${s[1]}">${s[0]}</span><button class="b sm" data-act="chk" data-id="${x.id}">Check in</button></div>`}).join('')}
+return h+`<label>Date<input type="date" id="ad" value="${ad}" max="${today()}"></label><p class="sec">${a.length} check-in${a.length==1?'':'s'}</p>`+(a.length?a.map(r=>`<div class="card"><div><b>${esc(r.name)}</b></div><small>${r.time}</small></div>`).join(''):empty('No check-ins','Search a member above to mark attendance.'))}
+async function vMoney(){const [p,m]=await Promise.all([all('pay'),all('members')]),mo=today().slice(0,7),rev=p.filter(x=>x.date.startsWith(mo)).reduce((s,x)=>s+x.amount,0),pend=m.filter(x=>x.due>0).sort((a,b)=>b.due-a.due);
+return `<div class="tiles"><div class="tile"><b>${inr(rev)}</b><small>This month</small></div><div class="tile w"><b>${inr(pend.reduce((s,x)=>s+x.due,0))}</b><small>Pending</small></div></div>`+(pend.length?`<p class="sec">Pending payments</p>`+pend.map(x=>`<div class="card"><div><b>${esc(x.name)}</b><small>${esc(x.phone)}</small></div><b class="warn">${inr(x.due)}</b><button class="b sm" data-act="payf" data-id="${x.id}">Collect</button></div>`).join(''):'')+`<p class="sec">Payment history</p>`+(p.length?p.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,60).map(x=>`<div class="card"><div><b>${esc(x.name)}</b><small>${fmt(x.date)}, ${x.mode}</small></div><b>${inr(x.amount)}</b><button class="b g sm" data-act="rcpt" data-id="${x.id}">Receipt</button></div>`).join(''):empty('No payments yet','Tap + to record a cash or online payment.'))+fab('payf')}
+async function vEnq(){const e=(await all('enq')).sort((a,b)=>b.id-a.id);return (e.length?e.map(x=>`<div class="card tap" data-act="enqo" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>${esc(x.type)}: ${esc(x.text)}</small></div><span class="pill ${x.status=='Done'?'a':x.status=='Open'?'e':'n'}">${x.status}</span></div>`).join(''):empty('Nothing logged','Log enquiries, complaints and feedback with +.'))+fab('enqa')}
+async function vPlans(){const p=await all('plans');return p.map(x=>`<div class="card tap" data-act="plano" data-id="${x.id}"><div><b>${esc(x.name)}</b><small>${x.days} days</small></div><b>${inr(x.price)}</b></div>`).join('')+fab('planf')}
+const vMore=async()=>`<div class="grid" style="grid-template-columns:1fr"><button class="b g" data-act="tab" data-id="enq">Customer service</button><button class="b g" data-act="tab" data-id="plans">Membership plans</button><button class="b g" data-act="exp">Save backup file</button><button class="b g" data-act="imp">Restore from backup</button><button class="b g" data-act="gymn">Gym name</button><button class="b g" data-act="newpin">Change PIN</button><button class="b" data-act="lock">Lock now</button></div><p class="mut">All data is stored on this phone only. Save a backup file regularly and keep it in WhatsApp or Google Drive.</p>`;
+const V={home:vHome,members:vMembers,att:vAtt,money:vMoney,more:vMore,enq:vEnq,plans:vPlans},NAV=[['home','Home'],['members','Members'],['att','Attendance'],['money','Payments'],['more','More']];
+async function render(kf){const sub=tab=='enq'||tab=='plans';$('#ttl').textContent=tab=='home'?gym:({members:'Members',att:'Attendance',money:'Payments',more:'More',enq:'Customer service',plans:'Plans'})[tab];$('#bk').style.display=sub?'block':'none';
+$('#nav').innerHTML=NAV.map(n=>`<button class="${n[0]==tab||(sub&&n[0]=='more')?'on':''}" data-act="tab" data-id="${n[0]}">${n[1]}</button>`).join('');$('#main').innerHTML=await V[tab]();if(kf){const i=$('#q');if(i){i.focus();i.setSelectionRange(99,99)}}}
+/* backup */
+async function exp(){const o={v:1,at:new Date().toISOString()};for(const s of S)o[s]=await all(s);const b=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([b],`gym-backup-${today()}.json`,{type:'application/json'});
+await setm('lastbk',Date.now());if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Gym backup'});render();return}catch(e){if(e.name=='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);render()}
+async function imp(file){try{const o=JSON.parse(await file.text());if(!S.every(s=>Array.isArray(o[s])))throw 0;if(!confirm('This replaces all data on this phone with the backup. Continue?'))return;for(const s of S){await rq(tx(s,'readwrite').clear());for(const r of o[s])await put(s,r)}toast('Backup restored');render()}catch(e){toast('This file is not a valid backup')}}
+/* actions */
+const A={tab:id=>{tab=id;q='';closeSheet();render()},close:closeSheet,flt:id=>{flt=id;render()},prof,chk,renew,edit,payf,rcpt,addm,enqa,enqo,planf,exp,
+delm:async id=>{if(confirm('Delete this member and keep their payment history?')){await del('members',id);closeSheet();render()}},
+enqs:async(id,a)=>{const x=await get('enq',id);x.status=a.dataset.s;await put('enq',x);closeSheet();render()},
+enqd:async id=>{await del('enq',id);closeSheet();render()},
+plano:id=>sheet(`<h2>Plan</h2><div class="grid"><button class="b" data-act="planf" data-id="${id}">Edit</button><button class="b d" data-act="pland" data-id="${id}">Delete</button></div><button class="b g" data-act="close">Close</button>`),
+pland:async id=>{await del('plans',id);closeSheet();render()},
+imp:()=>$('#fi').click(),gymn:()=>form('Gym name',[{k:'n',l:'Name shown on home and receipts',v:gym,r:1}],async d=>{gym=d.n.trim();await setm('gym',gym)}),
+newpin:()=>form('Change PIN',[{k:'p',l:'New PIN (4 to 6 digits)',t:'tel',r:1}],async d=>{if(!/^\d{4,6}$/.test(d.p)){toast('Use 4 to 6 digits');return}await setm('pin',await hash(d.p));toast('PIN changed')}),lock:()=>showLock()};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&A[a.dataset.act]){if(a.tagName=='A')return;A[a.dataset.act](a.dataset.id,a)}});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value.toLowerCase();render(true)}});
+document.addEventListener('change',e=>{if(e.target.id=='ad'&&e.target.value){ad=e.target.value;render()}if(e.target.id=='fi'&&e.target.files[0]){imp(e.target.files[0]);e.target.value=''}});
+/* PIN lock */
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gym:'+s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let pinTmp=null,hid=0;
+async function showLock(){closeSheet();$('#lk').hidden=false;$('#lkt').textContent=(await getm('pin'))?'Enter PIN':'Set a 4-digit PIN';$('#lkm').textContent='';$('#pin').value='';$('#pin').focus()}
+$('#lkf').onsubmit=async e=>{e.preventDefault();const v=$('#pin').value,h=await getm('pin');$('#pin').value='';
+if(h){if(await hash(v)==h)$('#lk').hidden=true;else $('#lkm').textContent='Wrong PIN. Try again.';return}
+if(!/^\d{4,6}$/.test(v)){$('#lkm').textContent='Use 4 to 6 digits.';return}
+if(!pinTmp){pinTmp=v;$('#lkt').textContent='Repeat the PIN';$('#lkm').textContent='';return}
+if(pinTmp==v){await setm('pin',await hash(v));pinTmp=null;$('#lk').hidden=true}else{pinTmp=null;$('#lkt').textContent='Set a 4-digit PIN';$('#lkm').textContent='PINs did not match. Start again.'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>12e4)showLock()});
+(async()=>{await openDB();gym=(await getm('gym'))||gym;
+if(!(await all('plans')).length)for(const [n,d] of [['Monthly',30],['3 months',90],['6 months',180],['Yearly',365]])await put('plans',{name:n,days:d,price:0});
+navigator.storage?.persist?.();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');await render();showLock()})();
+</script></body></html>
